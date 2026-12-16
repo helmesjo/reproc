@@ -23,6 +23,7 @@ struct reproc_t {
   } pipe;
 
   int status;
+  int exit_status;
   reproc_stop_actions stop;
   int64_t deadline;
   bool nonblocking;
@@ -37,6 +38,7 @@ enum {
   STATUS_NOT_STARTED = -1,
   STATUS_IN_PROGRESS = -2,
   STATUS_IN_CHILD = -3,
+  STATUS_EXITED = -4,
 };
 
 #define SIGOFFSET 128
@@ -552,8 +554,8 @@ int reproc_wait(reproc_t *process, int timeout)
 
   int r = -1;
 
-  if (process->status >= 0) {
-    return process->status;
+  if (process->status == STATUS_EXITED) {
+    return process->exit_status;
   }
 
   if (timeout == REPROC_DEADLINE) {
@@ -575,14 +577,15 @@ int reproc_wait(reproc_t *process, int timeout)
     return r == 0 ? REPROC_ETIMEDOUT : r;
   }
 
-  r = process_wait(process->handle);
+  r = process_wait(process->handle, &process->exit_status);
   if (r < 0) {
     return r;
   }
 
   process->pipe.exit = pipe_destroy(process->pipe.exit);
+  process->status = STATUS_EXITED;
 
-  return process->status = r;
+  return process->exit_status;
 }
 
 int reproc_terminate(reproc_t *process)
@@ -591,7 +594,7 @@ int reproc_terminate(reproc_t *process)
   ASSERT_EINVAL(process->status != STATUS_IN_CHILD);
   ASSERT_EINVAL(process->status != STATUS_NOT_STARTED);
 
-  if (process->status >= 0) {
+  if (process->status == STATUS_EXITED) {
     return 0;
   }
 
@@ -604,7 +607,7 @@ int reproc_kill(reproc_t *process)
   ASSERT_EINVAL(process->status != STATUS_IN_CHILD);
   ASSERT_EINVAL(process->status != STATUS_NOT_STARTED);
 
-  if (process->status >= 0) {
+  if (process->status == STATUS_EXITED) {
     return 0;
   }
 

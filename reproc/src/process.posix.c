@@ -507,19 +507,22 @@ int process_pid(process_type process)
   return process;
 }
 
-int process_wait(pid_t process)
+int process_wait(pid_t process, int *status)
 {
   ASSERT(process != PROCESS_INVALID);
+  ASSERT(status);
 
-  int status = 0;
-  int r = waitpid(process, &status, 0);
+  int raw = 0;
+  int r = waitpid(process, &raw, 0);
   if (r < 0) {
     return -errno;
   }
 
   ASSERT(r == process);
 
-  return parse_status(status);
+  *status = parse_status(raw);
+
+  return 0;
 }
 
 int process_terminate(pid_t process)

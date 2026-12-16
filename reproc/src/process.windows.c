@@ -453,9 +453,10 @@ int process_pid(process_type process)
   return (int) GetProcessId(process);
 }
 
-int process_wait(HANDLE process)
+int process_wait(HANDLE process, int *status)
 {
   ASSERT(process);
+  ASSERT(status);
 
   int r = -1;
 
@@ -464,8 +465,8 @@ int process_wait(HANDLE process)
     return -(int) GetLastError();
   }
 
-  DWORD status = 0;
-  r = GetExitCodeProcess(process, &status);
+  DWORD code = 0;
+  r = GetExitCodeProcess(process, &code);
   if (r == 0) {
     return -(int) GetLastError();
   }
@@ -473,11 +474,13 @@ int process_wait(HANDLE process)
   // `GenerateConsoleCtrlEvent` causes a process to exit with this exit code.
   // Because `GenerateConsoleCtrlEvent` has roughly the same semantics as
   // `SIGTERM`, we map its exit code to `SIGTERM`.
-  if (status == 3221225786) {
-    status = (DWORD) REPROC_SIGTERM;
+  if (code == 3221225786) {
+    code = (DWORD) REPROC_SIGTERM;
   }
 
-  return (int) status;
+  *status = (int) code;
+
+  return 0;
 }
 
 int process_terminate(HANDLE process)

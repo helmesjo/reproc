@@ -52,8 +52,10 @@ int process_start(process_type *process,
 // ID is returned from GetProcessId on the pointer.
 int process_pid(process_type process);
 
-// Returns the process's exit status if it has finished running.
-int process_wait(process_type process);
+// Waits for `process` to finish running. Its exit status is assigned to
+// `status` instead of being returned because on Windows it can be negative
+// (an NTSTATUS such as 0xC0000005).
+int process_wait(process_type process, int *status);
 
 // Sends the `SIGTERM` (POSIX) or `CTRL-BREAK` (Windows) signal to the process
 // indicated by `process`.
