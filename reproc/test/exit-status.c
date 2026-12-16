@@ -17,6 +17,12 @@ static void exit_status(const char *status, int expected)
   r = reproc_wait(process, REPROC_INFINITE);
   ASSERT_EQ_INT(r, expected);
 
+  // Tells the exit status apart from an error, even if negative.
+  int exit_status = 0;
+  r = reproc_exit_status(process, &exit_status);
+  ASSERT_OK(r);
+  ASSERT_EQ_INT(exit_status, expected);
+
   // The process has exited, so stopping it doesn't kill it again but returns
   // its exit status.
   reproc_stop_actions stop = { .first = { REPROC_STOP_KILL, 500 } };

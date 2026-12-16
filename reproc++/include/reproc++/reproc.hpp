@@ -183,7 +183,11 @@ public:
 
   REPROCXX_EXPORT std::error_code close(stream stream) noexcept;
 
-  /*! `reproc_wait` but returns a pair of (status, error). */
+  /*!
+  `reproc_wait` but returns a pair of (status, error). The status is the exit
+  status whenever the error is empty, even if negative (see
+  `reproc_exit_status`).
+  */
   REPROCXX_EXPORT std::pair<int, std::error_code>
   wait(milliseconds timeout) noexcept;
 
@@ -191,7 +195,11 @@ public:
 
   REPROCXX_EXPORT std::error_code kill() noexcept;
 
-  /*! `reproc_stop` but returns a pair of (status, error). */
+  /*!
+  `reproc_stop` but returns a pair of (status, error). The status is the exit
+  status whenever the error is empty, even if negative (see
+  `reproc_exit_status`).
+  */
   REPROCXX_EXPORT std::pair<int, std::error_code>
   stop(stop_actions stop) noexcept;
 

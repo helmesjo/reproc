@@ -588,6 +588,17 @@ int reproc_wait(reproc_t *process, int timeout)
   return process->exit_status;
 }
 
+int reproc_exit_status(reproc_t *process, int *status)
+{
+  ASSERT_EINVAL(process);
+  ASSERT_EINVAL(status);
+  ASSERT_EINVAL(process->status == STATUS_EXITED);
+
+  *status = process->exit_status;
+
+  return 0;
+}
+
 int reproc_terminate(reproc_t *process)
 {
   ASSERT_EINVAL(process);

@@ -29,6 +29,19 @@ static std::error_code error_code_from(int r)
   return { -r, std::system_category() };
 }
 
+// On Windows, a negative result can be an exit status instead of an error (see
+// `reproc_exit_status`).
+static std::pair<int, std::error_code> status_or_error(reproc_t *process,
+                                                       int r)
+{
+  int status = 0;
+  if (r < 0 && reproc_exit_status(process, &status) == 0) {
+    return { status, {} };
+  }
+
+  return { r, error_code_from(r) };
+}
+
 static reproc_stop_actions reproc_stop_actions_from(stop_actions stop)
 {
   return {
@@ -116,7 +129,7 @@ std::error_code process::close(stream stream) noexcept
 std::pair<int, std::error_code> process::wait(milliseconds timeout) noexcept
 {
   int r = reproc_wait(impl_.get(), timeout.count());
-  return { r, error_code_from(r) };
+  return status_or_error(impl_.get(), r);
 }
 
 std::error_code process::terminate() noexcept
@@ -134,7 +147,7 @@ std::error_code process::kill() noexcept
 std::pair<int, std::error_code> process::stop(stop_actions stop) noexcept
 {
   int r = reproc_stop(impl_.get(), reproc_stop_actions_from(stop));
-  return { r, error_code_from(r) };
+  return status_or_error(impl_.get(), r);
 }
 
 std::pair<int, std::error_code> process::pid() noexcept

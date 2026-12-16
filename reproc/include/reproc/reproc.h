@@ -439,10 +439,24 @@ wait indefinitely for the child process to exit. If `timeout` is
 `REPROC_DEADLINE`, this function waits until the deadline passed to
 `reproc_start` expires.
 
+Note that on Windows, an exit status at or above 0x80000000 (such as an
+NTSTATUS from a crash) is negative as an `int`, and so looks like an error. Use
+`reproc_exit_status` to tell them apart.
+
 Actionable errors:
 - `REPROC_ETIMEDOUT`
 */
 REPROC_EXPORT int reproc_wait(reproc_t *process, int timeout);
+
+/*!
+Assigns the exit status of the child process to `status` and returns zero, or
+returns `REPROC_EINVAL` if the child process hasn't exited yet.
+
+The child process has exited once `reproc_wait` or `reproc_stop` has returned
+its exit status. Unlike their return value, a negative `status` is never an
+error.
+*/
+REPROC_EXPORT int reproc_exit_status(reproc_t *process, int *status);
 
 /*!
 Sends the `SIGTERM` signal (POSIX) or the `CTRL-BREAK` signal (Windows) to the
