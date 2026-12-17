@@ -659,8 +659,9 @@ int reproc_stop(reproc_t *process, reproc_stop_actions stop)
       break;
     }
 
+    // On Windows, an exit status can equal `REPROC_ETIMEDOUT`.
     r = reproc_wait(process, actions[i].timeout);
-    if (r != REPROC_ETIMEDOUT) {
+    if (r != REPROC_ETIMEDOUT || process->status == STATUS_EXITED) {
       break;
     }
   }
