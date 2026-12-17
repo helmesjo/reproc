@@ -512,7 +512,8 @@ just wait for the specified timeout instead of performing an action to stop the
 child process.
 
 If the child process has already exited or exits during the execution of this
-function, its exit status is returned.
+function, its exit status is returned. As with `reproc_wait`, it can be negative
+on Windows. Use `reproc_exit_status` to tell it apart from an error.
 
 Actionable errors:
 - `REPROC_ETIMEDOUT`
